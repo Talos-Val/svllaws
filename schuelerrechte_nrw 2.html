@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCHÜLERRECHTE.NRW // ACCESS GRANTED</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=VT323&display=swap');
+
+  :root {
+    --green: #00ff41;
+    --green-dim: #00aa2a;
+    --green-dark: #003311;
+    --red: #ff0033;
+    --yellow: #ffdd00;
+    --cyan: #00ffff;
+    --bg: #030a03;
+    --bg2: #060f06;
+    --border: #00ff4133;
+    --text: #c8ffc8;
+    --warn: #ff6600;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: crosshair;
+  }
+
+  /* Scanline overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.08) 2px,
+      rgba(0,0,0,0.08) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* Matrix rain canvas */
+  #matrix-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    opacity: 0.06;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  /* HEADER */
+  header {
+    border: 1px solid var(--green);
+    border-radius: 2px;
+    padding: 30px;
+    margin-bottom: 30px;
+    background: linear-gradient(180deg, #001a00 0%, var(--bg) 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--green), transparent);
+    animation: scan 3s linear infinite;
+  }
+
+  @keyframes scan {
+    0% { left: -100%; }
+    100% { left: 100%; }
+  }
+
+  .boot-line {
+    color: var(--green-dim);
+    font-size: 11px;
+    margin-bottom: 4px;
+    opacity: 0;
+    animation: fadeIn 0.3s forwards;
+  }
+  .boot-line:nth-child(1) { animation-delay: 0.1s; }
+  .boot-line:nth-child(2) { animation-delay: 0.3s; }
+  .boot-line:nth-child(3) { animation-delay: 0.5s; }
+
+  @keyframes fadeIn {
+    to { opacity: 1; }
+  }
+
+  .main-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(28px, 5vw, 56px);
+    font-weight: 900;
+    color: var(--green);
+    text-shadow: 0 0 20px var(--green), 0 0 40px var(--green-dim);
+    letter-spacing: 4px;
+    margin: 15px 0 5px;
+    animation: glitch 8s infinite;
+  }
+
+  @keyframes glitch {
+    0%, 92%, 100% { text-shadow: 0 0 20px var(--green), 0 0 40px var(--green-dim); transform: none; }
+    93% { transform: translateX(-3px); text-shadow: 3px 0 var(--red), -3px 0 var(--cyan); }
+    94% { transform: translateX(3px); text-shadow: -3px 0 var(--red), 3px 0 var(--cyan); }
+    95% { transform: none; }
+    96% { transform: translateX(-2px) skewX(2deg); }
+    97% { transform: none; }
+  }
+
+  .subtitle {
+    font-family: 'VT323', monospace;
+    font-size: 22px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .header-meta {
+    font-size: 11px;
+    color: var(--green-dim);
+    margin-top: 10px;
+  }
+
+  .blink {
+    animation: blink 1s step-end infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  /* WARNING BANNER */
+  .warning-banner {
+    border: 2px solid var(--warn);
+    background: rgba(255,102,0,0.08);
+    padding: 15px 20px;
+    margin-bottom: 25px;
+    border-radius: 2px;
+    position: relative;
+  }
+  .warning-banner::before {
+    content: '⚠ WARNUNG ⚠';
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    color: var(--warn);
+    display: block;
+    margin-bottom: 8px;
+    letter-spacing: 3px;
+  }
+  .warning-banner p {
+    font-size: 12px;
+    color: #ffaa66;
+    line-height: 1.7;
+  }
+
+  /* CONTROLS */
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 25px;
+  }
+
+  .ctrl-group {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  .ctrl-label {
+    font-size: 10px;
+    color: var(--green-dim);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .filter-btn {
+    background: transparent;
+    border: 1px solid var(--green-dim);
+    color: var(--text);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    padding: 6px 12px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    margin: 2px;
+    border-radius: 1px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--green);
+    color: var(--bg);
+    border-color: var(--green);
+    box-shadow: 0 0 10px var(--green);
+  }
+
+  .search-box {
+    background: #010801;
+    border: 1px solid var(--green-dim);
+    color: var(--green);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    padding: 8px 12px;
+    width: 100%;
+    outline: none;
+    border-radius: 1px;
+  }
+  .search-box::placeholder { color: var(--green-dark); }
+  .search-box:focus { border-color: var(--green); box-shadow: 0 0 8px var(--green-dim); }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    font-size: 11px;
+    color: var(--green-dim);
+  }
+  .stat span {
+    color: var(--green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+  }
+
+  /* CARDS GRID */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 15px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    border: 1px solid var(--border);
+    background: var(--bg2);
+    padding: 18px;
+    position: relative;
+    transition: all 0.2s;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 3px;
+    height: 100%;
+  }
+
+  .card.risk-low::before { background: var(--green); }
+  .card.risk-medium::before { background: var(--yellow); }
+  .card.risk-high::before { background: var(--warn); }
+  .card.risk-extreme::before { background: var(--red); }
+
+  .card:hover {
+    border-color: var(--green);
+    box-shadow: 0 0 15px rgba(0,255,65,0.15), inset 0 0 20px rgba(0,255,65,0.02);
+    transform: translateY(-2px);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 10px;
+    gap: 8px;
+  }
+
+  .card-num {
+    font-family: 'VT323', monospace;
+    font-size: 14px;
+    color: var(--green-dim);
+    white-space: nowrap;
+  }
+
+  .badge-row {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .badge {
+    font-size: 9px;
+    padding: 2px 7px;
+    border-radius: 1px;
+    letter-spacing: 1px;
+    font-family: 'Orbitron', sans-serif;
+    white-space: nowrap;
+  }
+
+  .badge-cat {
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    background: rgba(0,255,255,0.06);
+  }
+
+  .badge-risk-low { border: 1px solid var(--green); color: var(--green); background: rgba(0,255,65,0.06); }
+  .badge-risk-medium { border: 1px solid var(--yellow); color: var(--yellow); background: rgba(255,221,0,0.06); }
+  .badge-risk-high { border: 1px solid var(--warn); color: var(--warn); background: rgba(255,102,0,0.06); }
+  .badge-risk-extreme { border: 1px solid var(--red); color: var(--red); background: rgba(255,0,51,0.06); }
+
+  .card-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    margin-bottom: 8px;
+    line-height: 1.4;
+    letter-spacing: 0.5px;
+  }
+
+  .card-body {
+    font-size: 12px;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .card-law {
+    font-size: 10px;
+    color: var(--green-dim);
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
+    margin-top: 8px;
+  }
+
+  .card-law a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+  .card-law a:hover { text-decoration: underline; }
+
+  .card-warn {
+    font-size: 10px;
+    color: var(--warn);
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: rgba(255,102,0,0.08);
+    border-left: 2px solid var(--warn);
+    line-height: 1.5;
+  }
+
+  .card-provoke {
+    font-size: 10px;
+    color: #ff6688;
+    margin-top: 6px;
+    padding: 5px 8px;
+    background: rgba(255,0,51,0.06);
+    border-left: 2px solid var(--red);
+    font-style: italic;
+    line-height: 1.5;
+  }
+
+  .hidden { display: none !important; }
+
+  /* SORT BAR */
+  .sort-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+  }
+  .sort-label {
+    font-size: 10px;
+    color: var(--green-dim);
+    letter-spacing: 2px;
+  }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 20px 0;
+    text-align: center;
+    font-size: 11px;
+    color: var(--green-dim);
+  }
+  footer .copyright {
+    color: var(--green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-top: 8px;
+  }
+
+  /* No results */
+  #no-results {
+    text-align: center;
+    padding: 60px;
+    color: var(--green-dim);
+    font-family: 'VT323', monospace;
+    font-size: 24px;
+    display: none;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--green-dim); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--green); }
+
+  @media (max-width: 600px) {
+    .grid { grid-template-columns: 1fr; }
+    .main-title { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+
+<div class="wrapper">
+
+  <header>
+    <div class="boot-line">&gt; SYSTEM BOOT... [OK]</div>
+    <div class="boot-line">&gt; LOADING: SCHULRECHT_NRW_DATABASE_v2025.bin... [OK]</div>
+    <div class="boot-line">&gt; ACCESS GRANTED. WILLKOMMEN, SCHÜLER.<span class="blink">_</span></div>
+    <div class="main-title">SCHÜLERRECHTE</div>
+    <div class="subtitle">// NRW RIGHTS DATABASE // COMPILED 2025 //</div>
+    <div class="header-meta">
+      &gt; QUELLEN: SchulG NRW | DSGVO | GG | OWiG | StGB | Datenschutzgesetz NRW<br>
+      &gt; GÜLTIG FÜR: Nordrhein-Westfalen | LETZTE AKTUALISIERUNG: 2025
+    </div>
+  </header>
+
+  <div class="warning-banner">
+    <p>
+      Diese Seite informiert über echte Rechte von Schüler*innen nach geltendem NRW-Schulrecht und allgemeinem deutschen Recht.
+      Die hier aufgelisteten „provokativen Taktiken" sind rechtlich zulässig – können aber im Schulalltag erhebliche soziale Konsequenzen haben.
+      <strong style="color:var(--warn)">Kein Inhalt dieser Seite ist eine Aufforderung zu illegalem oder respektlosem Verhalten.</strong>
+      Nutze dein Wissen klug, nicht destruktiv. Rechte einzufordern und Menschen zu respektieren schließt sich nicht aus.
+    </p>
+  </div>
+
+  <div class="controls">
+    <div class="ctrl-group" style="flex:2; min-width:250px;">
+      <span class="ctrl-label">&gt; SUCHE_</span>
+      <input class="search-box" type="text" id="searchInput" placeholder="Suchbegriff eingeben..." oninput="filterCards()">
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">&gt; KATEGORIE_</span>
+      <div>
+        <button class="filter-btn active" onclick="setFilter('cat','all',this)">ALLE</button>
+        <button class="filter-btn" onclick="setFilter('cat','lehrer-duerfen-nicht',this)">LEHRER-VERBOTE</button>
+        <button class="filter-btn" onclick="setFilter('cat','schueler-rechte',this)">SCHÜLER-RECHTE</button>
+        <button class="filter-btn" onclick="setFilter('cat','provokation',this)">TAKTIKEN</button>
+        <button class="filter-btn" onclick="setFilter('cat','datenschutz',this)">DATENSCHUTZ</button>
+        <button class="filter-btn" onclick="setFilter('cat','strafe',this)">STRAFEN/SANKTIONEN</button>
+        <button class="filter-btn" onclick="setFilter('cat','kommunikation',this)">KOMMUNIKATION</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sort-bar">
+    <span class="sort-label">&gt; SORTIERUNG:</span>
+    <button class="filter-btn" onclick="sortCards('num')">NUMMER ↑</button>
+    <button class="filter-btn" onclick="sortCards('risk-asc')">RISIKO ↑ (NIEDRIG→HOCH)</button>
+    <button class="filter-btn" onclick="sortCards('risk-desc')">RISIKO ↓ (HOCH→NIEDRIG)</button>
+    <button class="filter-btn" onclick="sortCards('alpha')">A→Z</button>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat">EINTRÄGE: <span id="total-count">0</span></div>
+    <div class="stat">ANGEZEIGT: <span id="visible-count">0</span></div>
+    <div class="stat" style="color:var(--green)">STATUS: <span style="color:var(--green)">ONLINE</span><span class="blink">_</span></div>
+  </div>
+
+  <div class="grid" id="card-grid"></div>
+  <div id="no-results">&gt; KEINE EINTRÄGE GEFUNDEN. ANDERE SUCHPARAMETER VERWENDEN.<span class="blink">_</span></div>
+
+  <footer>
+    <div>Diese Seite stellt ausschließlich rechtliche Informationen bereit. Keine Rechtsberatung. Bei konkreten Fällen: Schülervertretung, Eltern, oder einen Rechtsanwalt kontaktieren.</div>
+    <div style="margin-top:6px; color: #446644; font-size:10px;">Quellen: Schulgesetz NRW (SchulG NRW), Grundgesetz (GG), DSGVO, Bundesdatenschutzgesetz (BDSG), Datenschutzgesetz NRW (DSG NRW), Strafgesetzbuch (StGB), Ordnungswidrigkeitengesetz (OWiG), Verordnung über die Ausbildung und die Abschlussprüfungen in der Sekundarstufe I (APO-S I)</div>
+    <div class="copyright">© 2026 PRINCE OF CROWS // ALL RIGHTS RESERVED // KNOWLEDGE IS POWER</div>
+  </footer>
+
+</div>
+
+<script>
+// ===== DATA =====
+const entries = [
+  // ─── LEHRER DÜRFEN NICHT ───
+  {
+    id: 1, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Handybeschlagnahme ohne Dokumentation',
+    body: 'Lehrkräfte dürfen Handys abnehmen (als erzieherische Maßnahme), aber: Die Abnahme muss verhältnismäßig sein und darf keine unzumutbare Eigentumsbeschränkung darstellen. Eine dauerhafte Einbehaltung ohne Protokoll ist rechtlich problematisch.',
+    law: '§53 Abs.2 SchulG NRW; §903 BGB (Eigentumsrecht); Verhältnismäßigkeitsgrundsatz',
+    warn: 'Das Handy ist dein Eigentum. Verlangt die Lehrkraft es für länger als den Schultag, frag nach schriftlicher Dokumentation.',
+    provoke: '💬 Taktik: Ruhig und freundlich fragen: „Können Sie mir bitte kurz dokumentieren, wann und warum Sie das Gerät einbehalten?" – Das ist dein gutes Recht.'
+  },
+  {
+    id: 2, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Keine Körperstrafen – niemals',
+    body: 'Körperliche Züchtigung ist seit 1973 in NRW ausdrücklich verboten und war seit 2000 bundesweit durch §1631 BGB untersagt. Jede Form körperlicher Bestrafung – Schläge, schmerzhaftes Festhalten, Kneifen – ist illegal und kann strafrechtliche Konsequenzen haben.',
+    law: '§49 Abs.3 SchulG NRW (alt); §1631 Abs.2 BGB; §223 StGB (Körperverletzung)',
+    warn: '⚠ Bei körperlichen Übergriffen: sofort Eltern informieren und Vorfall dokumentieren. Im Ernstfall Anzeige erstatten.',
+    provoke: null
+  },
+  {
+    id: 3, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Taschendurchsuchung ohne konkreten Verdacht',
+    body: 'Lehrkräfte sind keine Polizei. Eine Durchsuchung von Taschen oder persönlichen Gegenständen ist nur bei konkretem begründetem Verdacht auf eine ernste Gefährdung erlaubt und muss verhältnismäßig sein. Routinemäßige Kontrollen sind unzulässig.',
+    law: '§13 GG (Unverletzlichkeit der Wohnung/Privatsphäre analog); Verhältnismäßigkeitsgrundsatz; §53 SchulG NRW',
+    warn: '⚠ Du kannst eine Durchsuchung ablehnen und auf deinen Datenschutz hinweisen, wenn kein konkreter Verdacht vorliegt.',
+    provoke: '💬 Taktik: „Gibt es einen konkreten Grund für diese Kontrolle?" – Sachlich fragen, nicht aggressiv.'
+  },
+  {
+    id: 4, cat: 'lehrer-duerfen-nicht', risk: 'medium',
+    title: 'Öffentliche Bloßstellung vor der Klasse',
+    body: 'Lehrkräfte dürfen Schüler*innen nicht vor der Klasse bloßstellen, erniedrigen oder beleidigen. Das verletzt das allgemeine Persönlichkeitsrecht und die Menschenwürde. Ironie auf Kosten eines Schülers, das öffentliche Vorlesen schlechter Noten ohne Einverständnis und ähnliche Praktiken können als Beleidigung gewertet werden.',
+    law: '§1 GG (Menschenwürde); Art. 2 Abs.1 GG (allg. Persönlichkeitsrecht); §185 StGB (Beleidigung); §3 SchulG NRW',
+    warn: '⚠ Vorfall dokumentieren: Datum, Uhrzeit, genaue Aussage, Zeugen. Bei Wiederholung: Schulleitung oder Schulaufsicht informieren.',
+    provoke: '💬 Taktik: Nach der Stunde ruhig ansprechen: „Ich habe diese Situation als erniedrigend empfunden und möchte das ansprechen."'
+  },
+  {
+    id: 5, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Kollektivstrafen für die ganze Klasse',
+    body: 'Die Bestrafung einer gesamten Klasse für das Vergehen einzelner Schüler*innen (z.B. Nachsitzen für alle, Entzug einer Aktivität für alle) ist rechtlich unzulässig. Das Schuldprinzip verlangt individuelle Verantwortlichkeit.',
+    law: 'Schuldprinzip (Art. 2 GG); §53 SchulG NRW; Verhältnismäßigkeit',
+    warn: '⚠ Bei Kollektivstrafen: freundlich auf das Schuldprinzip hinweisen.',
+    provoke: '💬 Taktik: „Darf ich fragen, auf welcher Grundlage alle bestraft werden? Ich persönlich war nicht beteiligt." – Sachlich und ohne Aggressivität.'
+  },
+  {
+    id: 6, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Noten als Strafmaßnahme',
+    body: 'Noten dürfen ausschließlich Leistungen bewerten – niemals Verhalten, Einstellung oder als Strafe eingesetzt werden. Eine schlechte Note wegen „schlechtem Benehmen" ohne Leistungsgrundlage ist rechtswidrig.',
+    law: '§48 SchulG NRW; APO-S I; Notenvergabegrundsätze NRW',
+    warn: '⚠ Wenn du glaubst, eine Note sei keine Leistungsbewertung: Eltern informieren, Akteneinsicht beantragen.',
+    provoke: null
+  },
+  {
+    id: 7, cat: 'lehrer-duerfen-nicht', risk: 'medium',
+    title: 'Verweigerung der Toilette im Notfall',
+    body: 'Im echten Notfall (medizinische Notwendigkeit, akuter Bedarf) kann eine Lehrkraft den Toilettengang nicht grundsätzlich verweigern. Die Gesundheit geht vor. Schulordnungen können den Toilettengang einschränken, aber nicht in medizinisch notwendigen Fällen.',
+    law: 'Fürsorge- und Aufsichtspflicht der Schule; §839 BGB; allg. Gesundheitsschutz',
+    warn: null,
+    provoke: '💬 Taktik: „Es ist medizinisch notwendig" ist ein stärkeres Argument als „ich muss mal". Wer gesundheitliche Gründe hat, sollte das ruhig benennen.'
+  },
+  {
+    id: 8, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Einsicht in Klausur/Klassenarbeit verweigern',
+    body: 'Schüler*innen und Erziehungsberechtigte haben ein Recht auf Akteneinsicht – dazu gehören auch Klassenarbeiten und Klausuren. Eine dauerhafte Verweigerung ist rechtswidrig.',
+    law: '§57 SchulG NRW (Akteneinsicht); IFG NRW',
+    warn: null,
+    provoke: '💬 Taktik: Förmlich per E-Mail an die Schule: „Ich beantrage Akteneinsicht in meine Klausur vom [Datum] gemäß §57 SchulG NRW."'
+  },
+  {
+    id: 9, cat: 'lehrer-duerfen-nicht', risk: 'high',
+    title: 'Schüler*innen beleidigen oder beschimpfen',
+    body: 'Lehrkräfte unterliegen denselben Strafgesetzen wie alle anderen. Beleidigungen, Beschimpfungen oder herabsetzende Kommentare gegenüber Schüler*innen können eine Beleidigung im Sinne des StGB darstellen und disziplinarrechtliche Konsequenzen für die Lehrkraft haben.',
+    law: '§185 StGB (Beleidigung); §1 GG; Art. 2 GG; Beamtenrecht NRW (LBG)',
+    warn: '⚠ Genaue Aussage sofort notieren (Wortlaut, Datum, Zeugen). Dann: Eltern → Schulleitung → Schulaufsicht.',
+    provoke: '💬 Taktik: Ruhig und direkt: „Diese Aussage habe ich als beleidigend empfunden. Ich werde das mit meinen Eltern besprechen."'
+  },
+  {
+    id: 10, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Heimliche Aufnahme von Schüler*innen',
+    body: 'Lehrkräfte dürfen Schüler*innen nicht heimlich fotografieren oder filmen. Jegliche Aufnahmen bedürfen der Einwilligung. Das gilt auch für Videoaufnahmen im Unterricht ohne Einverständnis.',
+    law: 'DSGVO Art. 6; §22 KunstUrhG; §201a StGB',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 11, cat: 'lehrer-duerfen-nicht', risk: 'medium',
+    title: 'Klassenbuch/Fehlstunden ohne Benachrichtigung ändern',
+    body: 'Fehlstundeneinträge und Notizen im Klassenbuch, die Schüler*innen betreffen, müssen korrekt sein. Eine nachträgliche Änderung ohne Wissen der Betroffenen bei laufbahnrelevanten Daten ist problematisch.',
+    law: '§57 SchulG NRW; DSGVO Art. 16 (Recht auf Berichtigung); DSG NRW',
+    warn: null,
+    provoke: '💬 Taktik: Du hast das Recht, deine gespeicherten Schuldaten einzusehen und falsche Daten korrigieren zu lassen (DSGVO Art. 15 & 16).'
+  },
+  {
+    id: 12, cat: 'lehrer-duerfen-nicht', risk: 'medium',
+    title: 'Weitergabe sensibler Schülerdaten an Dritte',
+    body: 'Noten, Fehlzeiten, gesundheitliche Informationen und persönliche Daten von Schüler*innen dürfen nicht ohne rechtliche Grundlage an Dritte weitergegeben werden. Auch zwischen Lehrkräften gilt das Datenschutzgebot der Erforderlichkeit.',
+    law: 'DSGVO Art. 5, 6; DSG NRW §2; §65 SchulG NRW',
+    warn: null,
+    provoke: '💬 Taktik: DSGVO-Auskunftsantrag (Art. 15 DSGVO) stellen: „Ich beantrage Auskunft, welche personenbezogenen Daten über mich gespeichert sind."'
+  },
+  {
+    id: 13, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Zwangsarbeit / unverhältnismäßige Zusatzaufgaben',
+    body: 'Strafarbeiten müssen pädagogisch begründet und verhältnismäßig sein. Das reine Abschreiben sinnloser Sätze hundertfach ist pädagogisch nicht vertretbar und kann als entwürdigende Behandlung eingestuft werden.',
+    law: '§53 Abs.2 SchulG NRW; Verhältnismäßigkeitsgrundsatz; §1 GG',
+    warn: null,
+    provoke: '💬 Taktik: Frage nach dem pädagogischen Ziel der Strafarbeit. Sachlich, nicht provokativ.'
+  },
+  {
+    id: 14, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Ausschluss vom Unterricht ohne Protokoll',
+    body: 'Der Ausschluss vom Unterricht ist eine Ordnungsmaßnahme und muss dokumentiert und den Erziehungsberechtigten mitgeteilt werden. Ein informeller, undokumentierter dauerhafter Ausschluss ist rechtswidrig.',
+    law: '§53 Abs.3 SchulG NRW; Informationspflicht gegenüber Erziehungsberechtigten',
+    warn: '⚠ Wurde dir Unterricht dauerhaft verweigert ohne Dokumentation? Das ist eine Verletzung deines Rechts auf Bildung.',
+    provoke: null
+  },
+  {
+    id: 15, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Religiöse oder politische Beeinflussung',
+    body: 'Lehrkräfte müssen politisch neutral sein (Beutelsbacher Konsens). Sie dürfen Schüler*innen nicht zu einer bestimmten politischen oder religiösen Meinung drängen. Kontroverse politische Themen müssen als kontrovers dargestellt werden.',
+    law: 'Beutelsbacher Konsens (1976); Art. 4 GG (Religionsfreiheit); Art. 5 GG (Meinungsfreiheit); §2 SchulG NRW',
+    warn: null,
+    provoke: '💬 Taktik: „Ich sehe das etwas anders. Kann ich meine Meinung dazu äußern?" – Meinungsfreiheit gilt auch im Unterricht.'
+  },
+
+  // ─── SCHÜLER RECHTE ───
+  {
+    id: 16, cat: 'schueler-rechte', risk: 'low',
+    title: 'Recht auf Mitbestimmung (SV)',
+    body: 'Schüler*innen haben das Recht auf Mitwirkung in der Schulgemeinschaft. Die Schülervertretung (SV) hat gesetzlich verankerte Mitspracherechte. Entscheidungen, die Schüler*innen wesentlich betreffen, sollen unter ihrer Beteiligung getroffen werden.',
+    law: '§62-70 SchulG NRW (Schülermitwirkung)',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 17, cat: 'schueler-rechte', risk: 'low',
+    title: 'Recht auf Bildung – kein Unterrichtsausfall ohne Vertretung (Sek I)',
+    body: 'In der Sekundarstufe I hat die Schule die Pflicht, ausgefallenen Unterricht zu vertreten oder zu betreuen. Kein Freistunden-Herumschicken in Klasse 5-7!',
+    law: '§57 Abs.1 SchulG NRW; Aufsichtspflicht; Bildungsauftrag',
+    warn: null,
+    provoke: '💬 Taktik: Wenn keine Vertretung kommt: nach 10 Minuten Klassensprecher*in zum Sekretariat schicken. Das ist Pflicht und Recht zugleich.'
+  },
+  {
+    id: 18, cat: 'schueler-rechte', risk: 'low',
+    title: 'Meinungsfreiheit im Unterricht',
+    body: 'Schüler*innen haben das Recht, ihre Meinung frei zu äußern – auch wenn sie der Lehrkraft oder der Mehrheit widerspricht. Eine schlechtere Bewertung wegen abweichender Meinung ist rechtswidrig.',
+    law: 'Art. 5 Abs.1 GG (Meinungsfreiheit); §2 SchulG NRW',
+    warn: '⚠ Meinungsfreiheit endet dort, wo Beleidigungen beginnen. Sachlich bleiben.',
+    provoke: '💬 Taktik: „Ich verstehe deine Perspektive, aber ich sehe das anders, weil..." – Widerspruch ist kein Fehlverhalten.'
+  },
+  {
+    id: 19, cat: 'schueler-rechte', risk: 'low',
+    title: 'Recht auf Stellungnahme vor Sanktionen',
+    body: 'Vor jeder schwerwiegenderen Ordnungsmaßnahme (z.B. Versetzung in eine andere Klasse, Schulausschluss) müssen Schüler*innen und Erziehungsberechtigte angehört werden.',
+    law: '§53 Abs.5 SchulG NRW; rechtliches Gehör (Art. 103 GG analog)',
+    warn: null,
+    provoke: '💬 Taktik: „Ich möchte vor einer Entscheidung meine Sicht der Dinge schildern." – Das ist ein Recht, kein Privileg.'
+  },
+  {
+    id: 20, cat: 'schueler-rechte', risk: 'low',
+    title: 'Widerspruch gegen Ordnungsmaßnahmen',
+    body: 'Gegen Ordnungsmaßnahmen wie Ausschluss vom Unterricht oder Schulverweis kann Widerspruch eingelegt werden. Es gibt Fristen (in der Regel 1 Monat).',
+    law: '§53 Abs.5, §68 VwGO; Widerspruchsrecht im Verwaltungsrecht',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 21, cat: 'schueler-rechte', risk: 'low',
+    title: 'Recht auf Krankmeldung ohne Attest (bis 3 Tage)',
+    body: 'In der Regel reicht für Erkrankungen bis zu 3 Tagen eine elterliche Entschuldigung. Ein ärztliches Attest kann erst ab dem 4. Tag oder bei begründetem Verdacht verlangt werden (schulinterne Regelungen können abweichen).',
+    law: '§43 SchulG NRW; Abs. je Schulordnung',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 22, cat: 'schueler-rechte', risk: 'low',
+    title: 'Vorankündigung von Klassenarbeiten',
+    body: 'Klassenarbeiten müssen in der Regel rechtzeitig vorher angekündigt werden. Überraschungsarbeiten sind in vielen Fällen unzulässig, es sei denn, es handelt sich um kurze Abfragen.',
+    law: 'APO-S I §6; interne Erlasse des MSB NRW',
+    warn: null,
+    provoke: '💬 Taktik: Wenn eine Klassenarbeit nicht angekündigt wurde: nachfragen, ob die schulinternen Ankündigungsregelungen eingehalten wurden.'
+  },
+  {
+    id: 23, cat: 'schueler-rechte', risk: 'low',
+    title: 'Mehrere Arbeiten pro Tag – Begrenzung',
+    body: 'In der Sekundarstufe I dürfen grundsätzlich nicht mehr als eine Klassenarbeit pro Tag stattfinden. Auch die Gesamtanzahl der Arbeiten pro Fach und Halbjahr ist begrenzt.',
+    law: 'APO-S I §6 NRW; interne Erlasse',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 24, cat: 'schueler-rechte', risk: 'low',
+    title: 'Recht auf Religionsfreiheit / Befreiung von Rel.-Unterricht',
+    body: 'Ab 14 Jahren haben Schüler*innen in NRW das Recht, selbst über die Teilnahme am Religionsunterricht zu entscheiden. Kein Zwang zur Teilnahme.',
+    law: 'Art. 4 GG; §36 Abs.3 SchulG NRW; Religionsmündigkeitsgesetz (ab 14 Jahren)',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 25, cat: 'schueler-rechte', risk: 'low',
+    title: 'Beurlaubung für besondere Anlässe',
+    body: 'Für wichtige Termine (Arzt, religiöse Feiertage, familiäre Notfälle) kann und muss eine Beurlaubung gewährt werden. Die Schule darf nicht willkürlich verweigern.',
+    law: '§43 SchulG NRW; Erlass des MSB NRW zur Beurlaubung',
+    warn: null,
+    provoke: null
+  },
+
+  // ─── DATENSCHUTZ ───
+  {
+    id: 26, cat: 'datenschutz', risk: 'low',
+    title: 'DSGVO-Auskunftsrecht (Art. 15)',
+    body: 'Du hast das Recht zu erfahren, welche personenbezogenen Daten die Schule über dich gespeichert hat. Auf Anfrage muss die Schule innerhalb von einem Monat antworten.',
+    law: 'DSGVO Art. 15; DSG NRW; §57 SchulG NRW',
+    warn: null,
+    provoke: '💬 Taktik: Schreibe eine formelle E-Mail: „Ich stelle hiermit einen Auskunftsantrag gemäß Art. 15 DSGVO bezüglich aller über mich gespeicherten personenbezogenen Daten."'
+  },
+  {
+    id: 27, cat: 'datenschutz', risk: 'low',
+    title: 'Recht auf Löschung (Art. 17 DSGVO)',
+    body: 'Bestimmte Daten müssen auf Anfrage gelöscht werden, wenn sie nicht mehr notwendig sind oder ohne Rechtsgrundlage gespeichert wurden.',
+    law: 'DSGVO Art. 17 (Recht auf Vergessenwerden); DSG NRW',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 28, cat: 'datenschutz', risk: 'low',
+    title: 'Fotos/Videos auf Schulhomepage ohne Einwilligung',
+    body: 'Die Schule darf keine Fotos oder Videos von Schüler*innen auf der Homepage oder in Social-Media-Kanälen veröffentlichen ohne ausdrückliche Einwilligung (bei Minderjährigen der Erziehungsberechtigten).',
+    law: 'DSGVO Art. 6, 7; §22 KunstUrhG; DSG NRW',
+    warn: null,
+    provoke: '💬 Taktik: Einwilligung kann jederzeit widerrufen werden. Formlos schriftlich: „Ich widerrufe hiermit meine Einwilligung zur Veröffentlichung meiner Bilder."'
+  },
+  {
+    id: 29, cat: 'datenschutz', risk: 'medium',
+    title: 'Schüler-Chats und Klassengruppen – Lehrkräfte raus?',
+    body: 'Lehrkräfte dürfen nicht einfach in private Schüler-Gruppen (WhatsApp, Signal etc.) eindringen oder Zugang zu privaten Chats verlangen. Inhalte privater Chats sind grundsätzlich geschützt.',
+    law: 'Art. 10 GG (Fernmeldegeheimnis); DSGVO; §202a StGB (Ausspähen von Daten)',
+    warn: '⚠ Anders: Wenn in einer Gruppe strafbare Inhalte geteilt werden (Mobbing, Bedrohungen), kann die Schule/Polizei eingeschaltet werden.',
+    provoke: null
+  },
+  {
+    id: 30, cat: 'datenschutz', risk: 'low',
+    title: 'Noten nicht öffentlich bekannt geben',
+    body: 'Noten sind persönliche Daten. Das laute Vorlesen von Noten vor der Klasse ohne Einwilligung verletzt den Datenschutz und das Persönlichkeitsrecht.',
+    law: 'DSGVO Art. 5; Art. 2 Abs.1 GG; §185 StGB (im Extremfall)',
+    warn: null,
+    provoke: '💬 Taktik: „Ich möchte nicht, dass meine Note öffentlich bekannt gegeben wird." – Das ist ein berechtigter Einwand.'
+  },
+  {
+    id: 31, cat: 'datenschutz', risk: 'low',
+    title: 'Weitergabe an andere Lehrkräfte – nur bei Erforderlichkeit',
+    body: 'Informationen über Schüler*innen (z.B. psychische Probleme, Familiensituation) dürfen nur an diejenigen Lehrkräfte weitergegeben werden, die es zur Erfüllung ihrer Aufgaben brauchen.',
+    law: 'DSGVO Art. 5 (Datensparsamkeit); DSG NRW; §65 SchulG NRW',
+    warn: null,
+    provoke: null
+  },
+
+  // ─── STRAFEN/SANKTIONEN ───
+  {
+    id: 32, cat: 'strafe', risk: 'low',
+    title: 'Nachsitzen hat Grenzen',
+    body: 'Nachsitzen muss rechtzeitig (mindestens einen Tag vorher) angekündigt werden, damit Erziehungsberechtigte reagieren können. Spontanes Nachsitzen ist unzulässig.',
+    law: '§53 Abs.2 SchulG NRW; Erlass über erzieherische Einwirkungen',
+    warn: null,
+    provoke: '💬 Taktik: „Das wurde mir nicht einen Tag vorher angekündigt. Meine Eltern können mich nicht rechtzeitig abholen." – Berechtigter Einwand.'
+  },
+  {
+    id: 33, cat: 'strafe', risk: 'low',
+    title: 'Schulverweis – nur durch Konferenz',
+    body: 'Ein dauerhafter Schulausschluss (Schulverweis) ist die schwerste Ordnungsmaßnahme und darf nur durch eine Lehrerkonferenz beschlossen werden. Kein einzelne Lehrkraft und keine Schulleitung kann das alleine entscheiden.',
+    law: '§53 Abs.3 Nr.6 SchulG NRW; Anhörungspflicht',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 34, cat: 'strafe', risk: 'medium',
+    title: 'Sanktionen müssen verhältnismäßig sein',
+    body: 'Jede Ordnungsmaßnahme muss dem Fehlverhalten angemessen sein. Eine drastische Maßnahme bei einer Kleinigkeit ist rechtswidrig (Verhältnismäßigkeitsgrundsatz).',
+    law: 'Verhältnismäßigkeitsgrundsatz (Art. 20 GG); §53 SchulG NRW',
+    warn: null,
+    provoke: '💬 Taktik: „Empfindest du diese Maßnahme als verhältnismäßig zu dem, was passiert ist?" – Ruhig und sachlich nachfragen.'
+  },
+  {
+    id: 35, cat: 'strafe', risk: 'high',
+    title: 'Hausverbot – klare Grenzen',
+    body: 'Ein Hausverbot kann nur vom Schulleiter ausgesprochen werden und muss befristet und begründet sein. Es muss den Erziehungsberechtigten schriftlich mitgeteilt werden.',
+    law: '§53 SchulG NRW; Hausrecht §3 SchulG NRW; Verwaltungsrecht NRW',
+    warn: '⚠ Bei Hausverbot: schriftliche Begründung verlangen und Widerspruchsmöglichkeit prüfen.',
+    provoke: null
+  },
+  {
+    id: 36, cat: 'strafe', risk: 'low',
+    title: 'Strafarbeiten – nur mit pädagogischer Begründung',
+    body: 'Strafarbeiten müssen pädagogisch sinnvoll sein und dürfen keine entwürdigenden Inhalte haben. Das bloße 500-malige Schreiben eines Satzes hat keinen pädagogischen Wert und ist rechtlich zweifelhaft.',
+    law: '§53 Abs.2 SchulG NRW; §1 GG (Menschenwürde); Verhältnismäßigkeit',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 37, cat: 'strafe', risk: 'medium',
+    title: 'Dokumentationspflicht bei Ordnungsmaßnahmen',
+    body: 'Ab einem bestimmten Schweregrad müssen Ordnungsmaßnahmen dokumentiert und den Erziehungsberechtigten mitgeteilt werden. Sanktionen im Dunkeln ohne Benachrichtigung der Eltern sind unzulässig.',
+    law: '§53 Abs.5 SchulG NRW; Informationspflicht',
+    warn: null,
+    provoke: null
+  },
+
+  // ─── KOMMUNIKATION ───
+  {
+    id: 38, cat: 'kommunikation', risk: 'low',
+    title: 'Recht auf Sprechstunde',
+    body: 'Jede Lehrkraft muss regelmäßige Sprechstunden anbieten. Schüler*innen und Erziehungsberechtigte haben das Recht, diese zu nutzen.',
+    law: '§65 SchulG NRW; Erlasse MSB NRW',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 39, cat: 'kommunikation', risk: 'low',
+    title: 'Beschwerderecht bei der Schulaufsicht',
+    body: 'Wenn die Schule nicht reagiert oder das Problem nicht löst, können Schüler*innen und Erziehungsberechtigte sich direkt an die Schulaufsicht (Bezirksregierung) wenden.',
+    law: '§68 SchulG NRW; VwGO; Petitionsrecht Art. 17 GG',
+    warn: null,
+    provoke: '💬 Taktik: Beschwerden schriftlich und mit Dokumentation einreichen. Mündliche Beschwerden sind schwerer nachzuweisen.'
+  },
+  {
+    id: 40, cat: 'kommunikation', risk: 'low',
+    title: 'Elternrechte – Informationsanspruch',
+    body: 'Erziehungsberechtigte haben das Recht, über alle schulischen Belange informiert zu werden, die ihr Kind betreffen – insbesondere bei drohenden laufbahnrelevanten Entscheidungen.',
+    law: '§55 SchulG NRW; Art. 6 GG (Elternrecht)',
+    warn: null,
+    provoke: null
+  },
+
+  // ─── PROVOKATION / TAKTIKEN ───
+  {
+    id: 41, cat: 'provokation', risk: 'medium',
+    title: '„Darf ich das schriftlich haben?" – Die Waffe der Dokumentation',
+    body: 'Wann immer eine Lehrkraft etwas Zweifelhaftes anordnet oder behauptet, kannst du höflich um eine schriftliche Bestätigung bitten. Das ist völlig legal, du übst dein Recht auf Nachvollziehbarkeit aus – und bringt manche Leute zum Nachdenken.',
+    law: 'Allgemeines Verwaltungsrecht; Dokumentationspflichten',
+    warn: '⚠ Achtung: Das kann als konfrontativ wahrgenommen werden. Ton und Kontext entscheiden.',
+    provoke: '💬 Beispiel: „Können Sie mir das bitte kurz per E-Mail bestätigen?" – Funktioniert besonders gut bei mündlichen Strafandrohungen.'
+  },
+  {
+    id: 42, cat: 'provokation', risk: 'medium',
+    title: 'Die sachliche Gegenfrage',
+    body: 'Auf vage Kritik oder unbegründete Behauptungen einer Lehrkraft kannst du ruhig und sachlich nachfragen: „Auf welcher Grundlage basiert das?" oder „Können Sie das konkretisieren?" – Das ist kein Aufmucken, sondern kritisches Denken.',
+    law: 'Meinungs- und Redefreiheit Art. 5 GG; keine Pflicht zur unkritischen Unterwerfung',
+    warn: '⚠ Ton ist entscheidend. Sachlich ≠ respektlos. Arroganz schadet dir mehr als es nützt.',
+    provoke: '💬 Beispiel: „Ich möchte das gerne verstehen. Können Sie erklären, warum das so ist?"'
+  },
+  {
+    id: 43, cat: 'provokation', risk: 'high',
+    title: 'Zeugen benennen',
+    body: 'Wenn du weißt, dass du im Recht bist, und Mitschüler*innen den Vorfall gesehen haben, kannst du diese als Zeugen benennen – bei Gesprächen mit der Schulleitung, bei Elterngesprächen oder bei förmlichen Beschwerden.',
+    law: 'Allgemeines Beweisrecht; kein Gesetz verbietet das Benennen von Zeugen',
+    warn: '⚠ Zeugen sollten bereit sein, auszusagen. Druck auf Mitschüler*innen ist nicht akzeptabel.',
+    provoke: '💬 Beispiel: „[Name] war dabei und hat das ebenfalls gehört/gesehen."'
+  },
+  {
+    id: 44, cat: 'provokation', risk: 'high',
+    title: 'Formelle Beschwerde einreichen',
+    body: 'Eine schriftliche, formelle Beschwerde bei der Schulleitung oder Schulaufsicht ist ein mächtiges Instrument. Sie muss bearbeitet werden und erzeugt einen Aktenvorgang – das nehmen Beteiligte ernst.',
+    law: 'Art. 17 GG (Petitionsrecht); §68 SchulG NRW; VwGO',
+    warn: '⚠ Nur bei ernsthaften Verstößen einsetzen, nicht bei Kleinigkeiten. Wer zu oft Alarm schlägt, wird weniger ernst genommen.',
+    provoke: '💬 Tipp: Immer mit Datum, Sachverhalt, konkreter Forderung und Frist für Rückmeldung. Kopie für sich behalten.'
+  },
+  {
+    id: 45, cat: 'provokation', risk: 'extreme',
+    title: 'Anzeige bei der Schulaufsicht / Strafanzeige',
+    body: 'Bei ernsthaften Rechtsverletzungen durch Lehrkräfte (Körperverletzung, schwere Beleidigung, Datenschutzverletzung) kann eine Beschwerde bei der Bezirksregierung oder im äußersten Fall eine Strafanzeige erstattet werden.',
+    law: '§185, §223 StGB; Art. 17 GG; §68 SchulG NRW',
+    warn: '⚠⚠ EXTREME MAASNAHME. Nur bei tatsächlichen strafbaren Handlungen und nach Rücksprache mit Eltern und ggf. einem Anwalt. Falsche Anzeigen sind strafbar (§164 StGB – falsche Verdächtigung).',
+    provoke: null
+  },
+  {
+    id: 46, cat: 'provokation', risk: 'medium',
+    title: 'Auf Lehrer-Aussagen höflich widersprechen',
+    body: 'Du hast das Recht, einer faktisch falschen Aussage einer Lehrkraft sachlich zu widersprechen. Das ist keine Respektlosigkeit, sondern kritisches Denken – das die Schule eigentlich fördern soll.',
+    law: 'Art. 5 GG (Meinungsfreiheit); §2 SchulG NRW (Erziehungsziele: kritisches Denken)',
+    warn: '⚠ Widerspruch ≠ Beleidigung. Sachlich und mit Belegen argumentieren. Beleidigungen sind strafbar.',
+    provoke: '💬 Beispiel: „Ich habe dazu eine andere Quelle. Darf ich das kurz zeigen?" oder „Ich glaube, das stimmt nicht ganz, weil..."'
+  },
+  {
+    id: 47, cat: 'provokation', risk: 'low',
+    title: 'Ablehnen von Aufgaben außerhalb des Lehrplans',
+    body: 'Aufgaben, die eindeutig nichts mit dem Fach zu tun haben und keinen pädagogischen Bezug aufweisen (z.B. persönliche Erledigungen für die Lehrkraft), müssen nicht ausgeführt werden.',
+    law: 'Keine Rechtsgrundlage für schulfremde Dienste; §2 SchulG NRW (Bildungsauftrag)',
+    warn: null,
+    provoke: '💬 Beispiel: „Ich bin mir nicht sicher, ob das zum Unterricht gehört. Was ist der Lernbezug?" – Sachlich nachfragen.'
+  },
+  {
+    id: 48, cat: 'provokation', risk: 'medium',
+    title: 'Schweigen als Recht',
+    body: 'Niemand kann dich zwingen, dich selbst zu belasten. Du musst keine Aussagen machen, die gegen dich verwendet werden könnten – auch nicht im Schulkontext. Schweigen ist erlaubt.',
+    law: 'Nemo-tenetur-Grundsatz (Art. 2 GG); Selbstbelastungsfreiheit',
+    warn: '⚠ Im Schulkontext kann Schweigen als mangelnde Kooperation gewertet werden. Abwägen!',
+    provoke: '💬 Beispiel: „Ich möchte dazu erst meine Eltern sprechen, bevor ich etwas sage."'
+  },
+  {
+    id: 49, cat: 'provokation', risk: 'low',
+    title: 'Eltern als Beistand hinzuziehen',
+    body: 'Du hast das Recht, dass deine Eltern/Erziehungsberechtigten bei wichtigen Gesprächen mit der Schule dabei sind. Kein Gespräch über Ordnungsmaßnahmen muss ohne Eltern stattfinden.',
+    law: '§55 SchulG NRW; Art. 6 GG (Elternrecht)',
+    warn: null,
+    provoke: '💬 Taktik: „Ich möchte dieses Gespräch erst führen, wenn meine Eltern dabei sein können."'
+  },
+  {
+    id: 50, cat: 'provokation', risk: 'medium',
+    title: 'Revision einer Klausur beantragen',
+    body: 'Du kannst eine Zweitkorrektur oder Überprüfung einer Klausurbewertung beantragen, wenn du die Benotung für falsch hältst. Das ist ein offizielles Verfahren.',
+    law: '§57 SchulG NRW; APO-S I; interne Revisionsverfahren',
+    warn: '⚠ Überleg gut ob du das tust – Ergebnis kann in seltenen Fällen auch schlechter werden.',
+    provoke: '💬 Taktik: Erst Einsicht verlangen, Fehler dokumentieren, dann schriftlich Überprüfung beantragen.'
+  },
+
+  // ─── WEITERE EINTRÄGE ───
+  {
+    id: 51, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Verweigerung des Nachteilsausgleichs bei LRS/Behinderung',
+    body: 'Schüler*innen mit anerkannter Lese-Rechtschreib-Schwäche (LRS), ADHS oder anderen Beeinträchtigungen haben Anspruch auf Nachteilsausgleich (z.B. Zeitzugaben, alternative Prüfungsformen). Die Verweigerung ist rechtswidrig.',
+    law: '§131 SchulG NRW (Nachteilsausgleich); UN-Behindertenrechtskonvention; APO-S I',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 52, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Diskriminierung nach §1 AGG',
+    body: 'Diskriminierung wegen Herkunft, Religion, Behinderung, Geschlecht oder sexueller Identität ist verboten – auch durch Lehrkräfte. Das schließt abwertende Kommentare und ungleiche Behandlung ein.',
+    law: '§1 AGG (Allgemeines Gleichbehandlungsgesetz); Art. 3 GG; §3 SchulG NRW',
+    warn: '⚠ Vorfälle dokumentieren. Bei anhaltender Diskriminierung: Schulaufsicht und ggf. Antidiskriminierungsstelle.',
+    provoke: null
+  },
+  {
+    id: 53, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Einschüchterung und Drohungen',
+    body: 'Lehrkräfte dürfen keine Drohungen aussprechen, die über ihr rechtliches Handlungsrepertoire hinausgehen. „Ich sorge dafür, dass du die Schule verlässt" oder ähnliche Aussagen können eine Nötigung darstellen.',
+    law: '§240 StGB (Nötigung); §1 GG; §185 StGB',
+    warn: '⚠ Drohungen sofort wörtlich notieren und Eltern informieren.',
+    provoke: null
+  },
+  {
+    id: 54, cat: 'datenschutz', risk: 'medium',
+    title: 'Schulinterne Cloud-Dienste und Datenschutz',
+    body: 'Schüler*innen dürfen nicht zur Nutzung von Diensten gezwungen werden, die den Datenschutz verletzen (z.B. bestimmte US-amerikanische Dienste ohne EU-Datenschutzkonformität). Die Schule muss DSGVO-konforme Alternativen anbieten.',
+    law: 'DSGVO Art. 5, 6, 25; DSG NRW; Orientierungshilfe der LDI NRW',
+    warn: null,
+    provoke: '💬 Taktik: Bei Pflichtnutzung eines nicht-DSGVO-konformen Dienstes: schriftlich Bedenken äußern und DSGVO-konforme Alternative anfragen.'
+  },
+  {
+    id: 55, cat: 'schueler-rechte', risk: 'low',
+    title: 'Recht auf Zeugnisabschrift',
+    body: 'Du hast jederzeit das Recht auf eine Kopie deines Zeugnisses und deiner schulischen Unterlagen. Die Schule muss diese auf Anfrage bereitstellen.',
+    law: '§57 SchulG NRW; DSGVO Art. 15',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 56, cat: 'lehrer-duerfen-nicht', risk: 'low',
+    title: 'Keine Pflicht zur Unterschrift auf Strafarbeiten',
+    body: 'Obwohl Schulordnungen Unterschriften von Erziehungsberechtigten auf Strafarbeiten verlangen können, kann eine solche Unterschrift nicht erzwungen werden. Eltern können die Unterschrift verweigern und ihren Widerspruch schriftlich äußern.',
+    law: '§53 SchulG NRW; keine gesetzliche Unterschriftspflicht für Erziehungsberechtigte bei Strafarbeiten',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 57, cat: 'kommunikation', risk: 'low',
+    title: 'E-Mail-Kommunikation mit Lehrkräften',
+    body: 'Schüler*innen und Erziehungsberechtigte dürfen Lehrkräfte per E-Mail kontaktieren. Lehrkräfte sind nicht verpflichtet, außerhalb der Sprechstunden sofort zu antworten, aber eine grundsätzliche Erreichbarkeit muss gewährleistet sein.',
+    law: '§65 SchulG NRW; Dienstpflichten der Lehrkräfte (LBG NRW)',
+    warn: null,
+    provoke: null
+  },
+  {
+    id: 58, cat: 'schueler-rechte', risk: 'low',
+    title: 'Schülerzeitung – Pressefreiheit in der Schule',
+    body: 'Schüler*innen haben das Recht, eine Schülerzeitung herauszugeben. Diese genießt Pressefreiheit. Eine Zensur durch die Schulleitung ist nur bei strafrechtlich relevantem Inhalt zulässig.',
+    law: 'Art. 5 GG (Pressefreiheit); §70 SchulG NRW (Schülermitwirkung)',
+    warn: '⚠ Verleumdungen, Beleidigungen und falsche Tatsachenbehauptungen sind auch in Schülerzeitungen verboten.',
+    provoke: null
+  },
+  {
+    id: 59, cat: 'provokation', risk: 'low',
+    title: 'Protokoll führen bei wichtigen Gesprächen',
+    body: 'Niemand kann dich daran hindern, ein eigenes Protokoll eines Gespräches zu führen. Wer mitschreibt, was besprochen wurde, hat später bessere Argumente und kann Aussagen belegen.',
+    law: 'Keine rechtliche Einschränkung; allgemeines Recht auf Gedächtnishilfe',
+    warn: '⚠ Heimliche Tonaufnahmen ohne Einwilligung sind strafbar (§201 StGB). Nur offen mitschreiben, nicht heimlich aufnehmen!',
+    provoke: '💬 Tipp: „Darf ich kurz mitschreiben, damit ich nichts vergesse?" – Wer nein sagt, zeigt dass er vielleicht etwas zu verbergen hat.'
+  },
+  {
+    id: 60, cat: 'kommunikation', risk: 'medium',
+    title: 'Transparenz bei Notengebung einfordern',
+    body: 'Schüler*innen haben das Recht auf Erläuterung ihrer Bewertung. Eine Lehrkraft muss erklären können, warum eine bestimmte Note gegeben wurde, und die Bewertungskriterien müssen transparent sein.',
+    law: 'APO-S I §6; §48 SchulG NRW; Transparenzgebot',
+    warn: null,
+    provoke: '💬 Taktik: „Können Sie mir erklären, nach welchen Kriterien diese Note vergeben wurde und wo ich Punkte verloren habe?"'
+  }
+];
+
+// ─── FILTER STATE ───
+let currentCat = 'all';
+let currentSort = 'num';
+
+function setFilter(type, value, btn) {
+  if (type === 'cat') {
+    currentCat = value;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+      if (b.onclick && b.onclick.toString().includes("'cat'")) b.classList.remove('active');
+    });
+    btn.classList.add('active');
+  }
+  filterCards();
+}
+
+function sortCards(by) {
+  currentSort = by;
+  filterCards();
+}
+
+const riskOrder = { 'low': 1, 'medium': 2, 'high': 3, 'extreme': 4 };
+
+function filterCards() {
+  const searchVal = document.getElementById('searchInput').value.toLowerCase();
+  let filtered = entries.filter(e => {
+    const matchCat = currentCat === 'all' || e.cat === currentCat;
+    const matchSearch = !searchVal ||
+      e.title.toLowerCase().includes(searchVal) ||
+      e.body.toLowerCase().includes(searchVal) ||
+      (e.law && e.law.toLowerCase().includes(searchVal));
+    return matchCat && matchSearch;
+  });
+
+  // Sort
+  if (currentSort === 'num') filtered.sort((a, b) => a.id - b.id);
+  else if (currentSort === 'risk-asc') filtered.sort((a, b) => riskOrder[a.risk] - riskOrder[b.risk]);
+  else if (currentSort === 'risk-desc') filtered.sort((a, b) => riskOrder[b.risk] - riskOrder[a.risk]);
+  else if (currentSort === 'alpha') filtered.sort((a, b) => a.title.localeCompare(b.title, 'de'));
+
+  renderCards(filtered);
+}
+
+function getRiskLabel(r) {
+  const map = { low: 'RISIKO: GERING', medium: 'RISIKO: MITTEL', high: 'RISIKO: HOCH', extreme: 'RISIKO: EXTREM' };
+  return map[r] || r;
+}
+
+function getCatLabel(c) {
+  const map = {
+    'lehrer-duerfen-nicht': 'LEHRER-VERBOTE',
+    'schueler-rechte': 'SCHÜLER-RECHTE',
+    'provokation': 'TAKTIKEN',
+    'datenschutz': 'DATENSCHUTZ',
+    'strafe': 'STRAFEN',
+    'kommunikation': 'KOMMUNIKATION'
+  };
+  return map[c] || c;
+}
+
+function renderCards(data) {
+  const grid = document.getElementById('card-grid');
+  const noRes = document.getElementById('no-results');
+  grid.innerHTML = '';
+
+  if (data.length === 0) {
+    noRes.style.display = 'block';
+    document.getElementById('visible-count').textContent = '0';
+    return;
+  }
+  noRes.style.display = 'none';
+
+  data.forEach(e => {
+    const card = document.createElement('div');
+    card.className = `card risk-${e.risk}`;
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="card-num">#${String(e.id).padStart(3,'0')}</span>
+        <div class="badge-row">
+          <span class="badge badge-cat">${getCatLabel(e.cat)}</span>
+          <span class="badge badge-risk-${e.risk}">${getRiskLabel(e.risk)}</span>
+        </div>
+      </div>
+      <div class="card-title">${e.title}</div>
+      <div class="card-body">${e.body}</div>
+      <div class="card-law">📜 RECHTSGRUNDLAGE: ${e.law}</div>
+      ${e.warn ? `<div class="card-warn">⚠ ${e.warn}</div>` : ''}
+      ${e.provoke ? `<div class="card-provoke">${e.provoke}</div>` : ''}
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('visible-count').textContent = data.length;
+  document.getElementById('total-count').textContent = entries.length;
+}
+
+// ─── MATRIX RAIN ───
+const canvas = document.getElementById('matrix-canvas');
+const ctx = canvas.getContext('2d');
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+const chars = 'アイウエオカキクケコ01アBCDEFGHIJ<>[]{}//\\';
+const fontSize = 13;
+let columns = [];
+
+function initMatrix() {
+  columns = [];
+  const numCols = Math.floor(canvas.width / fontSize);
+  for (let i = 0; i < numCols; i++) {
+    columns.push(Math.random() * canvas.height / fontSize * -1);
+  }
+}
+initMatrix();
+
+function drawMatrix() {
+  ctx.fillStyle = 'rgba(3, 10, 3, 0.05)';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#00ff41';
+  ctx.font = fontSize + 'px Share Tech Mono';
+
+  for (let i = 0; i < columns.length; i++) {
+    const char = chars[Math.floor(Math.random() * chars.length)];
+    ctx.fillText(char, i * fontSize, columns[i] * fontSize);
+    if (columns[i] * fontSize > canvas.height && Math.random() > 0.975) {
+      columns[i] = 0;
+    }
+    columns[i]++;
+  }
+}
+setInterval(drawMatrix, 50);
+
+// ─── INIT ───
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('total-count').textContent = entries.length;
+  filterCards();
+});
+</script>
+</body>
+</html>
